@@ -83,7 +83,7 @@ for (dir, color) in [(CGFloat(1), rgb(0x9E2414, 0.55)), (-1, rgb(0x9AA7B0, 0.55)
   ctx.move(to: tip); ctx.addLine(to: side); ctx.addLine(to: gc); ctx.closePath()
   ctx.setFillColor(color); ctx.fillPath()
 }
-// Pino central de latão.
+// Pino central dourado.
 linear(ellipse(gc.x, gc.y, 44 * k, 44 * k), gradient([(rgb(0xF6D98C), 0), (rgb(0x8A5A1E), 1)]),
        from: CGPoint(x: gc.x - 22 * k, y: gc.y + 22 * k), to: CGPoint(x: gc.x + 22 * k, y: gc.y - 22 * k))
 
