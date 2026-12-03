@@ -57,7 +57,7 @@ final class Monitor: ObservableObject {
   @Published var activeSince = Date()
   @Published var cleanRemaining: Double = 0
   /// Duração mínima de cada barra, para dar para ver carregando mesmo quando o item é rápido.
-  static let minItemTime = 0.45
+  static let minItemTime = 0.9
   @Published var targets: [CleanTarget] = []
   @Published var selected: Set<String> = []
   @Published var trashSize: Double = 0

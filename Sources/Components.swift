@@ -406,48 +406,36 @@ struct SegmentedBar: View {
   var color: Color = CS.accent
   var segment: CGFloat = 4
   var gap: CGFloat = 2.5
-  /// Trabalhando: um brilho corre pela barra e a opacidade pulsa de leve. O valor e o formato não mudam.
+  /// Carregando: o segmento que está acendendo entra aos poucos, com um brilho leve. O formato não muda.
   var working = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
-    Group {
-      if working && !reduceMotion {
-        TimelineView(.animation) { tl in
-          let t = tl.date.timeIntervalSinceReferenceDate
-          let sweep = (t / 1.6).truncatingRemainder(dividingBy: 1)          // brilho atravessa a barra a cada 1,6 s
-          bar(value)
-            .opacity(0.82 + 0.18 * (0.5 + 0.5 * cos(t * 2 * .pi / 1.2)))  // pulsação leve
-            .overlay {
-              GeometryReader { geo in
-                let band = max(40, geo.size.width * 0.18)
-                LinearGradient(colors: [.white.opacity(0), .white.opacity(0.45), .white.opacity(0)], startPoint: .leading, endPoint: .trailing)
-                  .frame(width: band)
-                  .offset(x: -band + (geo.size.width + band) * sweep)
-              }
-              .mask(bar(1))   // o brilho só aparece sobre os segmentos, sem mudar o formato
-              .allowsHitTesting(false)
-            }
+    Canvas { g, size in
+      let n = max(1, Int((size.width + gap) / (segment + gap)))
+      let v = min(max(value.isFinite ? value : 0, 0), 1)
+      let rect = { (i: Int) in CGRect(x: CGFloat(i) * (segment + gap), y: 0, width: segment, height: size.height) }
+      if working {
+        // Acende segmento por segmento: os inteiros ficam acesos e o da vez acende pela fração que falta.
+        let exact = Double(n) * v, full = Int(exact), frac = exact - Double(full)
+        for i in 0..<n { g.fill(Path(rect(i)), with: .color(i < full ? color : CS.track)) }
+        if full < n, frac > 0 {
+          let r = rect(full)
+          if !reduceMotion {
+            var glow = g
+            glow.addFilter(.blur(radius: 4))
+            glow.fill(Path(r.insetBy(dx: -2, dy: -1)), with: .color(color.opacity(0.6 * frac)))
+          }
+          g.fill(Path(r), with: .color(color.opacity(frac)))
         }
       } else {
-        bar(value)
+        // Valor acima de zero sempre acende ao menos um segmento.
+        let lit = v > 0 ? max(1, Int((Double(n) * v).rounded())) : 0
+        for i in 0..<n { g.fill(Path(rect(i)), with: .color(i < lit ? color : CS.track)) }
       }
     }
     .accessibilityElement()
     .accessibilityValue(pct(value))
-  }
-
-  private func bar(_ value: Double) -> some View {
-    Canvas { g, size in
-      let n = max(1, Int((size.width + gap) / (segment + gap)))
-      let v = min(max(value.isFinite ? value : 0, 0), 1)
-      // Valor acima de zero sempre acende ao menos um segmento.
-      let lit = v > 0 ? max(1, Int((Double(n) * v).rounded())) : 0
-      for i in 0..<n {
-        let r = CGRect(x: CGFloat(i) * (segment + gap), y: 0, width: segment, height: size.height)
-        g.fill(Path(r), with: .color(i < lit ? color : CS.track))
-      }
-    }
   }
 }
 

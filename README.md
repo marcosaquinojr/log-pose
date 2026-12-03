@@ -63,7 +63,7 @@ Na primeira abertura, um passo a passo explica e pede cada permissão:
 - **Modo cafeína:** mantém o Mac e a tela acordados por um tempo ou até desligar.
 - **Temas:** Escuro, Vidro escuro e Liquid Glass.
 - **Cor principal:** qualquer cor do espectro em Ajustes (⌘,), aplicada no app inteiro. Textos e tons se ajustam para continuar legíveis nos três temas.
-- **Progresso item por item:** na análise e na limpeza, cada item é processado na sua vez e a barra dele carrega de 0 a 100%, com um brilho que corre por ela. Com "Reduzir movimento" ligado, a barra avança sem o brilho.
+- **Progresso item por item:** na análise e na limpeza, cada item é processado na sua vez e a barra de segmentos dele carrega, acendendo um segmento por vez com um brilho leve no que está acendendo. Com "Reduzir movimento" ligado, os segmentos acendem sem o brilho.
 - **Atualizações automáticas:** o app avisa quando há versão nova, mostra as notas e instala com um clique (Sparkle).
 - **Novidades:** depois de cada atualização, o app mostra o que mudou.
 

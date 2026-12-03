@@ -209,8 +209,6 @@ struct StorageView: View {
               }
             }
           }
-          // Pastas medidas uma a uma, sem total conhecido: a barra vazia só brilha para mostrar que está trabalhando.
-          if m.storageRunning { SegmentedBar(value: 0, working: true).frame(height: 14) }
           BigActionButton(title: m.storageRunning ? "Analisando" : m.storage.at == nil ? "Analisar" : "Analisar de novo",
                           symbol: "arrow.clockwise") { m.analyzeStorage() }
             .disabled(m.storageRunning)
@@ -394,8 +392,8 @@ struct ScanHero: View {
         VStack(alignment: .leading, spacing: 18) {
           Overline(text: m.scanning ? "Analisando" : "Selecionado para limpar")
           BigNumber(text: "0,00 GB", dim: true)
-          // Brilha enquanto monta a lista; depois cada item ganha a sua barra.
-          SegmentedBar(value: 0, working: m.scanning).frame(height: 14)
+          // Enquanto monta a lista a barra fica apagada; depois cada item ganha a sua barra.
+          SegmentedBar(value: 0).frame(height: 14)
           BigActionButton(title: m.scanning ? "Analisando" : "Analisar", symbol: "sparkles") { m.scan() }
             .disabled(m.scanning)
         }
@@ -460,7 +458,7 @@ struct CleanGroup: View {
 }
 
 /// Barra de um item durante a análise ou a limpeza: vazia na fila, carregando na vez dele e cheia quando termina.
-/// Enquanto carrega, avança com o tempo até perto do fim e completa quando o item termina de verdade.
+/// Enquanto carrega, os segmentos acendem um a um até perto do fim, e o último acende quando o item termina de verdade.
 struct ItemProgressBar: View {
   let done: Bool
   let active: Bool
@@ -470,8 +468,8 @@ struct ItemProgressBar: View {
     if active && !done {
       TimelineView(.animation) { tl in
         let v = tl.date.timeIntervalSince(since) / Monitor.minItemTime
-        // 0→85% na duração mínima; depois segue devagar até 97% se o item demorar.
-        let fill = v < 1 ? 0.85 * v : 0.85 + 0.12 * (1 - exp(-(v - 1) / 4))
+        // Acende até 95% dos segmentos na duração mínima; se o item demorar, segue devagar até 99%.
+        let fill = v < 1 ? 0.95 * v : 0.95 + 0.04 * (1 - exp(-(v - 1) / 4))
         SegmentedBar(value: fill, working: true)
       }
     } else {
