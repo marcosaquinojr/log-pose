@@ -114,7 +114,7 @@ struct IslandView: View {
         // Aberta, a faixa fica vazia: a CPU já aparece na coluna (sem duplicar).
         HStack(spacing: 0) {
           if !state.open {
-            Rectangle().fill(statusColor).frame(width: 6, height: 6)
+            Circle().fill(statusColor).frame(width: 6, height: 6)   // indicador de status: círculo perfeito
               .frame(width: NotchIsland.wing - 14, alignment: .leading)
               .help("Verde: tudo certo. Amarelo: CPU, memória, disco ou bateria pedindo atenção.")
             Spacer(minLength: state.notch.width)
