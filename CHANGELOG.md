@@ -14,4 +14,4 @@ A tela de Novidades do app mostra os itens da seção da versão instalada.
 - Utilitários: modo cafeína para manter o Mac acordado.
 - Temas Escuro, Vidro escuro e Liquid Glass.
 - Primeira abertura guiada pelas permissões (abrir ao iniciar, notificações, Finder e Acesso Total ao Disco), todas opcionais.
-- Ícone novo: globo de vidro com agulha, base de latão e pulseira.
+- Ícone novo: esfera de vidro com a agulha.

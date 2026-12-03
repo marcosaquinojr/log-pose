@@ -1,4 +1,4 @@
-// Desenha o ícone do Log Pose (1024×1024): globo de vidro com agulha, base de latão e pulseira de couro.
+// Desenha o ícone do Log Pose (1024×1024): globo de vidro com agulha, centralizado.
 // Desenho original, feito só com formas geométricas. Uso: swift icon/desenhar-icone.swift <saida.png>
 import AppKit
 
@@ -46,38 +46,9 @@ for (i, y) in [250.0, 200.0, 150.0].enumerated() {
 }
 ctx.restoreGState()
 
-// ---------- pulseira: faixa de couro em anel, por trás da base ----------
-let strapCY: CGFloat = 330
-func strapRing(_ w: CGFloat, _ h: CGFloat) -> CGPath {
-  let outer = CGMutablePath(); outer.addPath(ellipse(512, strapCY, w, h))
-  outer.addPath(ellipse(512, strapCY + 6, w - 150, h - 120)); return outer
-}
-ctx.saveGState(); ctx.addPath(body); ctx.clip()
-ctx.saveGState()
-ctx.addPath(strapRing(760, 300)); ctx.clip(using: .evenOdd)
-ctx.drawLinearGradient(gradient([(rgb(0x8A5230), 0), (rgb(0x5C3218), 0.55), (rgb(0x3A1E0E), 1)]),
-                       start: CGPoint(x: 512, y: strapCY + 150), end: CGPoint(x: 512, y: strapCY - 150), options: [])
-ctx.restoreGState()
-// Costura tracejada no meio da faixa.
-ctx.setStrokeColor(rgb(0xE8C18A, 0.75)); ctx.setLineWidth(5); ctx.setLineDash(phase: 0, lengths: [16, 12])
-ctx.addPath(ellipse(512, strapCY + 3, 685, 240)); ctx.strokePath()
-ctx.setLineDash(phase: 0, lengths: [])
-ctx.restoreGState()
-
-// ---------- base de latão: cilindro curto sob o globo ----------
-let baseTop: CGFloat = 420, baseBottom: CGFloat = 330, baseW: CGFloat = 330
-let cyl = CGMutablePath()
-cyl.addRect(CGRect(x: 512 - baseW / 2, y: baseBottom, width: baseW, height: baseTop - baseBottom))
-cyl.addPath(ellipse(512, baseBottom, baseW, 80))
-linear(cyl, gradient([(rgb(0x7A4E18), 0), (rgb(0xE0B45A), 0.35), (rgb(0xF6D98C), 0.5), (rgb(0xB8862F), 0.75), (rgb(0x6E4512), 1)]),
-       from: CGPoint(x: 512 - baseW / 2, y: 0), to: CGPoint(x: 512 + baseW / 2, y: 0))
-linear(ellipse(512, baseTop, baseW, 80), gradient([(rgb(0xF3D488), 0), (rgb(0xA87A2C), 1)]),
-       from: CGPoint(x: 512, y: baseTop + 40), to: CGPoint(x: 512, y: baseTop - 40))
-// Anel escuro onde o vidro encaixa.
-ctx.addPath(ellipse(512, baseTop + 4, baseW - 70, 50)); ctx.setFillColor(rgb(0x4A2E0C, 0.85)); ctx.fillPath()
-
 // ---------- globo de vidro ----------
-let gc = CGPoint(x: 512, y: 610), gr: CGFloat = 245
+// Centralizado e grande: ~80 px de margem dentro do corpo de 824 px. `k` escala os detalhes desenhados para raio 245.
+let gc = CGPoint(x: 512, y: 512), gr: CGFloat = 330, k = gr / 245
 let globe = ellipse(gc.x, gc.y, gr * 2, gr * 2)
 ctx.saveGState()
 ctx.setShadow(offset: CGSize(width: 0, height: -10), blur: 30, color: rgb(0x000000, 0.45))
@@ -85,15 +56,15 @@ ctx.addPath(globe); ctx.setFillColor(rgb(0x0B2A44, 0.9)); ctx.fillPath()
 ctx.restoreGState()
 ctx.saveGState(); ctx.addPath(globe); ctx.clip()
 ctx.drawRadialGradient(gradient([(rgb(0x2E7FB8, 0.55), 0), (rgb(0x174B73, 0.75), 0.7), (rgb(0x9BD8FF, 0.85), 1)]),
-                       startCenter: CGPoint(x: gc.x - 40, y: gc.y + 40), startRadius: 0, endCenter: gc, endRadius: gr, options: [])
+                       startCenter: CGPoint(x: gc.x - 40 * k, y: gc.y + 40 * k), startRadius: 0, endCenter: gc, endRadius: gr, options: [])
 // Bolhas pequenas presas no vidro.
 for (dx, dy, r) in [(-120.0, -90.0, 10.0), (-95.0, -130.0, 6.0), (130.0, -40.0, 8.0), (60.0, -160.0, 5.0)] {
-  ctx.addPath(ellipse(gc.x + dx, gc.y + dy, r * 2, r * 2)); ctx.setStrokeColor(rgb(0xCFEFFF, 0.45)); ctx.setLineWidth(3); ctx.strokePath()
+  ctx.addPath(ellipse(gc.x + dx * k, gc.y + dy * k, r * 2 * k, r * 2 * k)); ctx.setStrokeColor(rgb(0xCFEFFF, 0.45)); ctx.setLineWidth(3); ctx.strokePath()
 }
 ctx.restoreGState()
 
 // ---------- agulha: losango vermelho e branco, apontando para o alto, levemente à direita ----------
-let ang: CGFloat = .pi / 180 * 68, len: CGFloat = 165, half: CGFloat = 24
+let ang: CGFloat = .pi / 180 * 68, len: CGFloat = 165 * k, half: CGFloat = 24 * k
 func needleHalf(_ dir: CGFloat) -> CGPath {
   let tip = CGPoint(x: gc.x + cos(ang) * len * dir, y: gc.y + sin(ang) * len * dir)
   let side1 = CGPoint(x: gc.x + cos(ang + .pi / 2) * half, y: gc.y + sin(ang + .pi / 2) * half)
@@ -101,7 +72,7 @@ func needleHalf(_ dir: CGFloat) -> CGPath {
   let p = CGMutablePath(); p.move(to: tip); p.addLine(to: side1); p.addLine(to: side2); p.closeSubpath(); return p
 }
 ctx.saveGState()
-ctx.setShadow(offset: CGSize(width: 6, height: -10), blur: 14, color: rgb(0x000000, 0.4))
+ctx.setShadow(offset: CGSize(width: 6 * k, height: -10 * k), blur: 14 * k, color: rgb(0x000000, 0.4))
 ctx.addPath(needleHalf(1)); ctx.setFillColor(rgb(0xE5432D)); ctx.fillPath()
 ctx.addPath(needleHalf(-1)); ctx.setFillColor(rgb(0xEEF3F6)); ctx.fillPath()
 ctx.restoreGState()
@@ -113,21 +84,21 @@ for (dir, color) in [(CGFloat(1), rgb(0x9E2414, 0.55)), (-1, rgb(0x9AA7B0, 0.55)
   ctx.setFillColor(color); ctx.fillPath()
 }
 // Pino central de latão.
-linear(ellipse(gc.x, gc.y, 44, 44), gradient([(rgb(0xF6D98C), 0), (rgb(0x8A5A1E), 1)]),
-       from: CGPoint(x: gc.x - 22, y: gc.y + 22), to: CGPoint(x: gc.x + 22, y: gc.y - 22))
+linear(ellipse(gc.x, gc.y, 44 * k, 44 * k), gradient([(rgb(0xF6D98C), 0), (rgb(0x8A5A1E), 1)]),
+       from: CGPoint(x: gc.x - 22 * k, y: gc.y + 22 * k), to: CGPoint(x: gc.x + 22 * k, y: gc.y - 22 * k))
 
 // ---------- reflexos do vidro ----------
 ctx.saveGState(); ctx.addPath(globe); ctx.clip()
-let hl = ellipse(gc.x - 85, gc.y + 120, 230, 130)
+let hl = ellipse(gc.x - 85 * k, gc.y + 120 * k, 230 * k, 130 * k)
 ctx.saveGState(); ctx.addPath(hl); ctx.clip()
 ctx.drawLinearGradient(gradient([(rgb(0xFFFFFF, 0.75), 0), (rgb(0xFFFFFF, 0), 1)]),
-                       start: CGPoint(x: gc.x - 85, y: gc.y + 185), end: CGPoint(x: gc.x - 85, y: gc.y + 55), options: [])
+                       start: CGPoint(x: gc.x - 85 * k, y: gc.y + 185 * k), end: CGPoint(x: gc.x - 85 * k, y: gc.y + 55 * k), options: [])
 ctx.restoreGState()
 // Brilho fino na borda de baixo à direita.
-ctx.setStrokeColor(rgb(0xDFF6FF, 0.55)); ctx.setLineWidth(10); ctx.setLineCap(.round)
-ctx.addArc(center: gc, radius: gr - 22, startAngle: -.pi * 0.42, endAngle: -.pi * 0.08, clockwise: false); ctx.strokePath()
+ctx.setStrokeColor(rgb(0xDFF6FF, 0.55)); ctx.setLineWidth(10 * k); ctx.setLineCap(.round)
+ctx.addArc(center: gc, radius: gr - 22 * k, startAngle: -.pi * 0.42, endAngle: -.pi * 0.08, clockwise: false); ctx.strokePath()
 ctx.restoreGState()
-ctx.addPath(globe); ctx.setStrokeColor(rgb(0xE6F7FF, 0.7)); ctx.setLineWidth(7); ctx.strokePath()
+ctx.addPath(globe); ctx.setStrokeColor(rgb(0xE6F7FF, 0.7)); ctx.setLineWidth(7 * k); ctx.strokePath()
 
 NSGraphicsContext.current = nil
 try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: out))

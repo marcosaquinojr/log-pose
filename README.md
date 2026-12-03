@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/prints/icone.png" width="128" height="128" alt="Ícone do Log Pose: globo de vidro com agulha sobre base de latão e pulseira">
+  <img src="docs/prints/icone.png" width="128" height="128" alt="Ícone do Log Pose: esfera de vidro com a agulha">
 </p>
 
 <h1 align="center">Log Pose</h1>
