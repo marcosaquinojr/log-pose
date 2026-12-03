@@ -1,4 +1,4 @@
-// Tokens do tema em SwiftUI: padrão escuro/laranja.
+// Tokens do tema em SwiftUI: padrão escuro, com a cor principal escolhida (laranja por padrão).
 // Use sempre o token pelo papel (texto secundário, superfície, ação), nunca o hex solto nas telas.
 import SwiftUI
 import AppKit
@@ -36,13 +36,23 @@ enum CS {
     })
   }
 
-  // ---------- cor de ação (acento) ----------
-  static var accent: Color { pick(0xFF6A1A) }          // botão, barra, checkbox, item ativo
-  static var accentHover: Color { pick(0xFF8240) }
-  static var accentPressed: Color { pick(0xE25812) }
-  static var accentSoft: Color { pick(0x2A1609, light: 0xFFE6D6) }
-  static var textBrand: Color { pick(0xFF6A1A, light: 0xD9530B) }
-  static let textOnAccent = Color(hex: 0x0B0B0C)      // texto escuro sobre o laranja
+  // ---------- cor de ação (acento): vem da cor principal escolhida em Ajustes › Aparência ----------
+  /// Par (claro, escuro) vira cor adaptativa no Liquid Glass; nos temas escuros vale o valor escuro.
+  private static func accentTone(_ f: (UInt32) -> Accent.Pair) -> Color {
+    let p = f(Accent.hex)
+    return liquid ? .adaptive(p.light, p.dark) : Color(hex: p.dark)
+  }
+  private static func fillMix(_ other: UInt32, _ t: Double) -> Color {
+    accentTone { c in let f = Accent.fill(c); return (Accent.mix(f.light, other, t), Accent.mix(f.dark, other, t)) }
+  }
+  static var accent: Color { accentTone(Accent.fill) }          // botão, barra, checkbox, item ativo
+  static var accentHover: Color { fillMix(Accent.paper, 0.15) }
+  static var accentPressed: Color { fillMix(Accent.ink, 0.12) }
+  static var accentSoft: Color { accentTone(Accent.soft) }
+  static var accentSelected: Color { accentTone(Accent.selected) }
+  static var textBrand: Color { accentTone(Accent.text) }
+  // Texto sobre o acento: escuro em cor clara, branco em cor escura.
+  static var textOnAccent: Color { accentTone { c in let f = Accent.fill(c); return (Accent.onAccent(f.light), Accent.onAccent(f.dark)) } }
 
   // ---------- texto ----------
   static var textPrimary: Color { pick(0xF2F2F3, light: 0x111113) }
@@ -88,9 +98,9 @@ enum CS {
   static var dangerText: Color { tone(0xC4271D, 0xFF6B61) }
   static var dangerSoft: Color { tone(0xFDE2E0, 0x2D1513) }
 
-  // ---------- gráficos (ordem das séries): laranja e tons de cinza ----------
-  static var chart1: Color { pick(0xFF6A1A) }
-  static var chart2: Color { pick(0xFFB088) }
+  // ---------- gráficos (ordem das séries): a cor principal e tons de cinza ----------
+  static var chart1: Color { accent }
+  static var chart2: Color { fillMix(Accent.paper, 0.45) }
   static var chart3: Color { pick(0xD8D8DC, light: 0x55555B) }
   static var chart4: Color { pick(0x8E8E94) }
   static var chart5: Color { pick(0x5A5A60, light: 0xB8B8BE) }

@@ -50,6 +50,10 @@ final class Monitor: ObservableObject {
   // Limpeza
   @Published var scanning = false
   @Published var cleaning = false
+  /// Fração medida na análise (nil enquanto monta a lista) e bytes que faltam liberar na limpeza.
+  @Published var scanProgress: Double?
+  @Published var cleanTotal: Double = 0
+  @Published var cleanRemaining: Double = 0
   @Published var targets: [CleanTarget] = []
   @Published var selected: Set<String> = []
   @Published var trashSize: Double = 0
@@ -159,14 +163,16 @@ final class Monitor: ObservableObject {
   func scan() {
     guard !scanning else { return }
     scanning = true
+    scanProgress = nil
     DispatchQueue.global(qos: .userInitiated).async {
-      let r = Cleanup.scan()
+      let r = Cleanup.scan { f in DispatchQueue.main.async { if self.scanning { self.scanProgress = max(self.scanProgress ?? 0, f) } } }
       DispatchQueue.main.async {
         self.targets = r.items.sorted { $0.size > $1.size }
         // Caches de apps e de ferramentas vêm marcados; modelos, node_modules, Docker e Downloads ficam para você escolher.
         self.selected = Set(r.items.filter { Cleanup.preselected.contains($0.group) && $0.id != "pnpm" }.map(\.id))
         self.trashSize = r.trash
         self.scanning = false
+        self.scanProgress = nil
         self.scanned = true
       }
     }
@@ -177,8 +183,15 @@ final class Monitor: ObservableObject {
     guard !chosen.isEmpty else { return }
     cleaning = true
     let freed = selectedTotal
+    cleanTotal = freed
+    cleanRemaining = freed
     DispatchQueue.global(qos: .userInitiated).async {
-      let results = chosen.map { ($0, Cleanup.clean($0)) }
+      // Um item por vez: a barra encolhe com o tamanho de cada item que sai.
+      let results = chosen.map { t -> (CleanTarget, ActionResult) in
+        let r = Cleanup.clean(t)
+        DispatchQueue.main.async { self.cleanRemaining = max(0, self.cleanRemaining - t.size) }
+        return (t, r)
+      }
       DispatchQueue.main.async {
         self.cleaning = false
         let failed = results.filter { !$0.1.ok }

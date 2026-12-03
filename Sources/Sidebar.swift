@@ -62,7 +62,7 @@ private struct SidebarItem: View {
           .frame(maxWidth: .infinity, alignment: .leading)
         }
       }
-      .background(on ? CS.tone(0xFFEFE5, 0x1C1512) : hover ? CS.bgHover : CS.bgSurface, in: RoundedRectangle(cornerRadius: CS.radiusSmall))
+      .background(on ? CS.accentSelected : hover ? CS.bgHover : CS.bgSurface, in: RoundedRectangle(cornerRadius: CS.radiusSmall))
       .overlay(RoundedRectangle(cornerRadius: CS.radiusSmall).strokeBorder(on ? CS.accent.opacity(0.8) : CS.border))
       .contentShape(Rectangle())
     }

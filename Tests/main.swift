@@ -26,6 +26,19 @@ check(Novidades.notes(for: "1.1.0", in: exemplo) == ["Novo A", "Novo B"], "seç�
 check(Novidades.notes(for: "1.0.0", in: exemplo) == ["Primeira"], "última seção")
 check(Novidades.notes(for: "2.0.0", in: exemplo).isEmpty, "versão sem seção")
 
+// Cor principal: contraste garantido em qualquer cor escolhida.
+check(Accent.hex == Accent.defaultHex || UserDefaults.standard.object(forKey: Accent.key) != nil, "sem escolha: laranja padrão")
+check(abs(Accent.contrast(0x000000, 0xFFFFFF) - 21) < 0.01, "contraste preto/branco é 21:1")
+check(Accent.mix(0x000000, 0xFFFFFF, 0.5) == 0x808080, "mistura no meio")
+for c: UInt32 in [0xFF6A1A, 0xFFFF00, 0xFFFFFF, 0x000000, 0x0A1F44, 0x00FF7F, 0x7A00FF, 0xFFC0CB] {
+  let fill = Accent.fill(c), text = Accent.text(c)
+  check(Accent.contrast(fill.light, Accent.lightBg) >= 3 && Accent.contrast(fill.dark, Accent.darkBg) >= 3, "barra legível: \(String(c, radix: 16))")
+  check(Accent.contrast(text.light, Accent.lightBg) >= 4.5 && Accent.contrast(text.dark, Accent.darkBg) >= 4.5, "texto legível: \(String(c, radix: 16))")
+  for f in [fill.light, fill.dark] { check(Accent.contrast(Accent.onAccent(f), f) >= 4.5, "texto sobre o acento: \(String(f, radix: 16))") }
+}
+check(Accent.onAccent(0xFFFF00) == Accent.ink && Accent.onAccent(0x0A1F44) == Accent.paper, "texto escuro no claro, branco no escuro")
+check(Accent.fill(0xFF6A1A).dark == 0xFF6A1A, "laranja padrão intacto no tema escuro")
+
 // A versão do install.sh precisa ter seção no CHANGELOG.md de verdade.
 let raiz = URL(fileURLWithPath: CommandLine.arguments[1])
 let install = try! String(contentsOf: raiz.appendingPathComponent("install.sh"), encoding: .utf8)

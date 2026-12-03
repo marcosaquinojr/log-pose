@@ -475,12 +475,11 @@ struct DotValue: View {
   }
 }
 
-// Botão de ação principal: grande, laranja, com o texto em matriz de pontos escura.
+// Botão de ação principal: grande, na cor principal, com o texto em matriz de pontos escura.
 struct BigActionButton: View {
   let title: String
   var value: String? = nil
   var symbol: String? = nil
-  var busy = false
   var height: CGFloat = 60
   let action: () -> Void
   @Environment(\.isEnabled) private var isEnabled
@@ -490,15 +489,14 @@ struct BigActionButton: View {
     let big = height >= 80
     Button(action: action) {
       HStack(alignment: .firstTextBaseline, spacing: big ? 22 : 12) {
-        if busy { ProgressView().controlSize(.small).tint(CS.textOnAccent) }
-        else if let symbol, !big { Image(systemName: symbol).font(.system(size: 15, weight: .bold)) }
+        if let symbol, !big { Image(systemName: symbol).font(.system(size: 15, weight: .bold)) }
         Text(title.uppercased()).font(CS.dot(big ? 40 : 26, .black)).tracking(1.5)
         if let value { Text(value.uppercased()).font(CS.dot(big ? 24 : 20, .black)).opacity(0.7) }
       }
       .foregroundStyle(CS.textOnAccent)
       .frame(maxWidth: .infinity).frame(height: height)
       .background(hover && isEnabled ? CS.accentHover : CS.accent, in: RoundedRectangle(cornerRadius: CS.radiusCard))
-      .opacity(isEnabled || busy ? 1 : 0.35)
+      .opacity(isEnabled ? 1 : 0.35)
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)

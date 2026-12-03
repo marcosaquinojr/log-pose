@@ -334,11 +334,16 @@ enum Cleanup {
     return t
   }
 
-  static func scan() -> (items: [CleanTarget], trash: Double) {
+  /// `progress` recebe a fração dos itens já medidos (chamado de várias threads).
+  static func scan(progress: ((Double) -> Void)? = nil) -> (items: [CleanTarget], trash: Double) {
     let targets = buildTargets()
     var sized = targets
+    let lock = NSLock()
+    var done = 0
     sized.withUnsafeMutableBufferPointer { buf in
-      DispatchQueue.concurrentPerform(iterations: buf.count) { i in
+      let count = buf.count
+      DispatchQueue.concurrentPerform(iterations: count) { i in
+        defer { lock.lock(); done += 1; let f = Double(done) / Double(count); lock.unlock(); progress?(f) }
         let t = buf[i]
         let fm = FileManager.default
         if let fs = t.fixedSize { buf[i].size = fs; return }

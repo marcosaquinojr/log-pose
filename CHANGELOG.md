@@ -4,6 +4,13 @@ Todas as mudanças relevantes do Log Pose ficam aqui. O formato segue o [Keep a 
 e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 A tela de Novidades do app mostra os itens da seção da versão instalada.
 
+## [1.1.0] - 2026-12-03
+
+- Cor principal personalizável em Ajustes (⌘,): qualquer cor do espectro, com prévia ao vivo e "Restaurar padrão". O texto se ajusta para continuar legível nos três temas.
+- Análise e limpeza com uma barra de sintonia de rádio: enche com o progresso real da análise e encolhe conforme a limpeza libera espaço, com o número em LED contando.
+- Atualizações automáticas: o app avisa quando há versão nova, mostra as notas e instala com um clique. Também em Log Pose › Procurar atualizações…
+- Opção em Ajustes para procurar atualizações sozinho, uma vez por dia.
+
 ## [1.0.0] - 2026-12-03
 
 - Primeira versão pública: painel do próprio Mac com CPU, memória, disco, bateria e rede, e um resumo na barra de menus.

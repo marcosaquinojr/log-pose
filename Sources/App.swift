@@ -10,6 +10,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       Monitor.shared.section = s
       if s == .cleanup { Monitor.shared.scan() }   // só mede (como no --snapshot); nada é apagado
     }
+    // --demo-limpeza: simula a barra da limpeza encolhendo, para prints. Nada é apagado.
+    if CommandLine.arguments.contains("--demo-limpeza") {
+      let m = Monitor.shared
+      Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { timer in
+        guard m.scanned, !m.scanning else { return }
+        if !m.cleaning { m.cleanTotal = 3.6e9; m.cleanRemaining = 3.6e9; m.cleaning = true }
+        m.cleanRemaining = max(0.4e9, m.cleanRemaining - 0.05e9)
+        if m.cleanRemaining <= 0.4e9 { timer.invalidate() }
+      }
+    }
     // --ilha-preview <arquivo.png>: desenha a ilha aberta com valores longos e reais (teste de layout).
     if let i = CommandLine.arguments.firstIndex(of: "--ilha-preview"), i + 1 < CommandLine.arguments.count {
       assert(IslandStats.short(1_024e9) == "1.024,0 GB" && IslandStats.short(11.39e9) == "11,4 GB")
@@ -38,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     if let i = CommandLine.arguments.firstIndex(of: "--snapshot"), i + 1 < CommandLine.arguments.count {
       snapshot(Array(Section.allCases), to: CommandLine.arguments[i + 1])
     } else {
+      _ = Updater.shared   // liga o Sparkle (procura sozinho se a opção estiver ativa)
       Alerts.shared.install()
       if NotchIsland.enabled { NotchIsland.shared.install() }
     }
@@ -114,6 +125,7 @@ struct LogPoseApp: App {
       CommandGroup(replacing: .newItem) {}
       CommandGroup(replacing: .appInfo) {
         Button("Sobre o Log Pose") { AboutPanel.show() }
+        CheckForUpdatesButton()
       }
       CommandGroup(after: .appInfo) {
         Button("Novidades") { monitor.launchScreen = .whatsNew }
@@ -134,6 +146,10 @@ struct LogPoseApp: App {
           Button(s.title) { monitor.section = s }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
         }
       }
+    }
+
+    Settings {
+      SettingsView()
     }
 
     MenuBarExtra {
@@ -162,6 +178,7 @@ struct ContentView: View {
   @AppStorage(CS.glassKey) private var glass = false
   @AppStorage(CS.liquidKey) private var liquid = false
   @AppStorage("lateral.recolhida") private var collapsed = false
+  @AppStorage(Accent.key) private var accentHex = Int(Accent.defaultHex)
 
   var body: some View {
     MainLayout(collapsed: $collapsed)
@@ -175,7 +192,7 @@ struct ContentView: View {
       .preferredColorScheme(liquid ? nil : .dark)   // só o Liquid Glass segue o claro/escuro do macOS
       .tint(CS.accent)
       .navigationTitle(m.section.title)
-      .id("\(glass)-\(liquid)")   // troca de aparência redesenha tudo com os tokens novos
+      .id("\(glass)-\(liquid)-\(accentHex)")   // troca de aparência ou de cor redesenha tudo com os tokens novos
       .sheet(isPresented: Binding(get: { m.launchScreen == .onboarding }, set: { if !$0 { m.launchScreen = nil } })) {
         OnboardingView { m.launchScreen = nil }
       }

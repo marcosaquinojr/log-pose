@@ -209,9 +209,11 @@ struct StorageView: View {
               }
             }
           }
-          BigActionButton(title: m.storageRunning ? "Analisando" : m.storage.at == nil ? "Analisar" : "Analisar de novo",
-                          symbol: "arrow.clockwise", busy: m.storageRunning) { m.analyzeStorage() }
-            .disabled(m.storageRunning)
+          if m.storageRunning {
+            DialPanel(title: "Analisando", progress: nil)   // pastas medidas uma a uma, sem total conhecido
+          } else {
+            BigActionButton(title: m.storage.at == nil ? "Analisar" : "Analisar de novo", symbol: "arrow.clockwise") { m.analyzeStorage() }
+          }
         }
       }
 
@@ -294,7 +296,7 @@ struct CleanupView: View {
         }
       }
     }
-    // Tema padrão: a ação principal fica fixa no rodapé, grande e laranja.
+    // Tema padrão: a ação principal fica fixa no rodapé, grande, na cor principal.
     .safeAreaInset(edge: .bottom, spacing: 0) {
       if m.scanned {
         HStack(spacing: 12) {
@@ -312,10 +314,16 @@ struct CleanupView: View {
           .frame(width: 300, height: 88, alignment: .leading)
           .background(CS.bgSurface, in: RoundedRectangle(cornerRadius: CS.radiusCard))
           .overlay(RoundedRectangle(cornerRadius: CS.radiusCard).strokeBorder(CS.border))
-          BigActionButton(title: m.cleaning ? "Limpando" : "Limpar selecionados",
-                          value: m.cleaning ? nil : fmtBytes(m.selectedTotal),
-                          busy: m.cleaning || m.scanning, height: 88) { confirmClean = true }
-            .disabled(m.selected.isEmpty || m.cleaning || m.scanning)
+          if m.cleaning {
+            // A barra encolhe conforme o espaço é liberado; o LED conta o que falta.
+            DialPanel(title: "Limpando", progress: m.cleanTotal > 0 ? m.cleanRemaining / m.cleanTotal : nil,
+                      label: fmtBytes(m.cleanRemaining), height: 88)
+          } else if m.scanning {
+            DialPanel(title: "Analisando", progress: m.scanProgress, label: m.scanProgress.map(pct) ?? "--%", height: 88)
+          } else {
+            BigActionButton(title: "Limpar selecionados", value: fmtBytes(m.selectedTotal), height: 88) { confirmClean = true }
+              .disabled(m.selected.isEmpty)
+          }
         }
         .padding(.horizontal, CS.gutter).padding(.vertical, 12)
         .background(CS.bgPageSolid.opacity(CS.glass ? 0.85 : 1))
@@ -391,9 +399,13 @@ struct ScanHero: View {
         VStack(alignment: .leading, spacing: 18) {
           Overline(text: m.scanning ? "Analisando" : "Selecionado para limpar")
           BigNumber(text: "0,00 GB", dim: true)
-          SegmentedBar(value: 0).frame(height: 14)
-          BigActionButton(title: m.scanning ? "Analisando" : "Analisar", symbol: "sparkles", busy: m.scanning) { m.scan() }
-            .disabled(m.scanning)
+          if m.scanning {
+            // Barra de sintonia: enche com o progresso real; antes de ter a lista, procura pelo dial.
+            DialPanel(title: "Analisando", progress: m.scanProgress, label: m.scanProgress.map(pct) ?? "--%")
+          } else {
+            SegmentedBar(value: 0).frame(height: 14)
+            BigActionButton(title: "Analisar", symbol: "sparkles") { m.scan() }
+          }
         }
       }
       .frame(maxWidth: 560)
@@ -486,6 +498,9 @@ struct OptimizeView: View {
           }
           if themeOpen {
             Rectangle().fill(CS.border).frame(height: 1)
+            MaintRow(icon: "paintpalette", title: "Cor principal", text: "Destaques, números, barras e gráficos. Escolha em Ajustes (⌘,).") {
+              SettingsLink { Text("Escolher cor…") }.buttonStyle(.ds(.secondary, .small))
+            }
             if liquid {
           MaintRow(icon: "circle.lefthalf.filled", title: "Opacidade do fundo", text: "Véu sobre a área de trabalho. Mais alto, mais fácil de ler; mais baixo, mais transparente.") {
             ValueSlider(value: $lqVeil, range: 0...0.9, step: 0.05, label: pct(lqVeil))
@@ -496,7 +511,7 @@ struct OptimizeView: View {
           MaintRow(icon: "square.on.square", title: "Vidro dos cartões", text: "Fosco segura a leitura; transparente deixa ver mais o que está atrás.") {
             SegmentedControl(selection: $lqClear, items: [(false, "Fosco"), (true, "Transparente")])
           }
-          MaintRow(icon: "paintbrush", title: "Tom do vidro", text: "Tinge os cartões com o laranja do acento.") {
+          MaintRow(icon: "paintbrush", title: "Tom do vidro", text: "Tinge os cartões com a cor principal.") {
             ValueSlider(value: $lqTint, range: 0...0.5, step: 0.05, label: pct(lqTint))
           }
           MaintRow(icon: "light.max", title: "Brilho da borda", text: "Reflexo de luz na quina de cima dos cartões.") {

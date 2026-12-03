@@ -8,6 +8,7 @@ struct MenuBarPanel: View {
   @State private var login = LoginItem.enabled
   @AppStorage(CS.glassKey) private var glass = false
   @AppStorage(CS.liquidKey) private var liquid = false
+  @AppStorage(Accent.key) private var accentHex = Int(Accent.defaultHex)
   @Environment(\.colorScheme) private var systemScheme
 
   var body: some View {
@@ -100,6 +101,7 @@ struct MenuBarPanel: View {
     .frame(width: 340)
     .background { if glass || liquid { Color.clear } else { CS.bgPageSolid } }
     .environment(\.colorScheme, liquid ? systemScheme : .dark)
+    .id(accentHex)   // cor principal nova redesenha o painel
     .onAppear { login = LoginItem.enabled; m.menuOpen = true }
     .onDisappear { m.menuOpen = false }
   }

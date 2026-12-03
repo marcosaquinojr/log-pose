@@ -1,3 +1,9 @@
 .DS_Store
 *.app
 /build/
+/.build/
+/dist/
+/.swiftpm/
+*.pem
+*.key
+sparkle_private_key*
