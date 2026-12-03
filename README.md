@@ -1,21 +1,69 @@
-# Log Pose
+<p align="center">
+  <img src="docs/prints/icone.png" width="128" height="128" alt="Ícone do Log Pose: globo de vidro com agulha sobre base de latão e pulseira">
+</p>
 
-Um painel nativo do seu Mac, feito em SwiftUI. Mostra CPU, memória, disco, bateria e rede, lista os processos, mede o que ocupa espaço, limpa caches com confirmação e deixa um resumo na barra de menus.
+<h1 align="center">Log Pose</h1>
 
-O Log Pose monitora **só o próprio Mac**. Ele não tem servidor, conta nem nuvem: nada sai do seu computador.
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white" alt="macOS 14 ou mais novo">
+  <img src="https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white" alt="Swift 5">
+  <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-3DA639" alt="Licença MIT">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-v1.0.0-FF6A1A" alt="Versão v1.0.0">
+</p>
 
-![Primeira abertura](docs/prints/01-boas-vindas.png)
+<p align="center"><strong>Um painel nativo e leve para ficar de olho no seu Mac, direto da barra de menus.</strong></p>
+
+## Prints
+
+<p align="center">
+  <img src="docs/prints/10-painel-escuro.png" alt="Visão geral no tema Escuro: CPU, memória, disco, bateria e gráficos">
+</p>
+
+| Vidro escuro | Liquid Glass (segue o claro/escuro do macOS) |
+| --- | --- |
+| ![Tema Vidro escuro](docs/prints/11-tema-vidro-escuro.png) | ![Tema Liquid Glass](docs/prints/12-tema-liquid-glass.png) |
+
+Na primeira abertura, um passo a passo explica e pede cada permissão:
+
+| Boas-vindas | Uma permissão por vez | Resumo |
+| --- | --- | --- |
+| ![Boas-vindas](docs/prints/01-boas-vindas.png) | ![Permissão de automação do Finder](docs/prints/04-permissao-automacao.png) | ![Resumo das permissões](docs/prints/07-pronto.png) |
+
+<details>
+<summary>Mais prints: todos os passos e a tela de Novidades</summary>
+
+| | |
+| --- | --- |
+| ![Abrir ao iniciar o Mac](docs/prints/02-permissao-login.png) | ![Notificações](docs/prints/03-permissao-notificacoes.png) |
+| ![Pedido do macOS para controlar o Finder](docs/prints/05-pedido-automacao-do-sistema.png) | ![Acesso Total ao Disco](docs/prints/06-permissao-disco.png) |
+| ![Novidades da versão](docs/prints/08-novidades.png) | |
+
+</details>
+
+## Recursos
+
+- **Visão geral:** CPU (total e por núcleo, com gráfico dos últimos minutos), memória e pressão, disco, bateria (saúde e ciclos), rede e swap.
+- **Barra de menus:** resumo com medidores, ejetar discos externos e atalhos para cada tela.
+- **Ilha no notch:** pílula discreta com a CPU que abre com os números ao passar o mouse (opcional).
+- **Processos:** agrupados por app, com encerrar; apps e processos do sistema ficam protegidos.
+- **Armazenamento:** o que ocupa espaço na pasta pessoal, em Library e os arquivos grandes.
+- **Limpeza:** caches, logs, instaladores e duplicados em Downloads, caches de desenvolvimento (npm, pip, Homebrew, Xcode, Docker, modelos de IA) e Lixeira. Nada sai sem confirmação, e arquivos vão para a Lixeira quando dá.
+- **Inicialização e manutenção:** agentes que abrem com o Mac, cache do Quick Look, recarregar a Dock e apelido do computador.
+- **Alertas:** CPU alta, memória apertada, pouco disco e bateria baixa na Central de Notificações, sem repetir o mesmo aviso.
+- **Modo cafeína:** mantém o Mac e a tela acordados por um tempo ou até desligar.
+- **Temas:** Escuro, Vidro escuro e Liquid Glass.
+- **Novidades:** depois de cada atualização, o app mostra o que mudou.
 
 ## Requisitos
 
 - macOS 14 (Sonoma) ou mais novo, em Apple Silicon ou Intel.
-- Ferramentas de linha de comando da Apple (ou o Xcode). Para instalar só as ferramentas:
+- **Xcode** ou as **Command Line Tools** da Apple (mais leves). Para instalar só as ferramentas:
 
   ```sh
   xcode-select --install
   ```
 
-## Instalar
+## Instalação
 
 ```sh
 git clone <endereço-deste-repositório> log-pose
@@ -26,9 +74,22 @@ open /Applications/LogPose.app
 
 O `install.sh` confere os requisitos, compila o código e copia o app para `/Applications/LogPose.app`. Leva menos de um minuto. Sem conta de administrador, instale na sua pasta: `DEST=~/Applications ./install.sh`.
 
-Para atualizar, baixe a versão nova (`git pull`) e rode `./install.sh` de novo. Na primeira abertura depois da atualização, o app mostra as Novidades da versão (tiradas do [CHANGELOG.md](CHANGELOG.md)).
+## Permissões e Gatekeeper
 
-## Aviso do Gatekeeper
+### Quando o macOS pedir permissões
+
+Na primeira abertura, o Log Pose pede, uma de cada vez, as permissões que usa. Todas são opcionais: dá para pular qualquer uma e liberar depois em **Log Pose › Permissões…**.
+
+| Permissão | Para quê | Onde fica |
+| --- | --- | --- |
+| Abrir ao iniciar o Mac | Deixar o Log Pose na barra de menus desde o login. | Ajustes do Sistema › Geral › Itens de Início |
+| Notificações | Alertas de CPU, memória, disco e bateria. | Ajustes do Sistema › Notificações › Log Pose |
+| Automação do Finder | Esvaziar a Lixeira pela tela de Limpeza. | Privacidade e Segurança › Automação |
+| Acesso Total ao Disco | Medir pastas protegidas no Armazenamento sem pedidos repetidos. | Privacidade e Segurança › Acesso Total ao Disco |
+
+Quando aparecer um diálogo do sistema (por exemplo, *"LogPose" quer acesso para controlar "Finder"*), clique em **Permitir** se quiser o recurso. Se recusou e mudou de ideia, o botão **Abrir Ajustes** de cada passo leva ao painel certo. Como a assinatura é local, o macOS pode pedir as permissões de novo depois de reinstalar.
+
+### Aviso do Gatekeeper
 
 O Log Pose não é assinado com conta de desenvolvedor da Apple nem notarizado: o `install.sh` faz só uma assinatura local (ad hoc). Como o app é compilado no seu próprio Mac, normalmente ele abre direto. Se o macOS disser que o app "não pode ser aberto" ou é de "desenvolvedor não identificado":
 
@@ -37,29 +98,21 @@ O Log Pose não é assinado com conta de desenvolvedor da Apple nem notarizado: 
 
 Só faça isso com uma cópia que você mesmo compilou a partir deste código.
 
-## Primeira abertura
+## Atualizar
 
-Um passo a passo pede, uma de cada vez, as permissões que o app usa. Todas são opcionais: dá para pular e liberar depois em **Log Pose › Permissões…**.
+```sh
+cd log-pose
+git pull
+./install.sh
+```
 
-| Permissão | Para quê |
-| --- | --- |
-| Abrir ao iniciar o Mac | Deixa o Log Pose na barra de menus desde o login (Itens de Início, via SMAppService). |
-| Notificações | Alertas de CPU alta, memória apertada, pouco disco e bateria baixa. |
-| Automação do Finder | Esvaziar a Lixeira pela tela de Limpeza. |
-| Acesso Total ao Disco | Medir pastas protegidas no Armazenamento sem pedidos repetidos. |
-
-Como a assinatura é local, o macOS pode pedir as permissões de novo depois de reinstalar.
-
-<p>
-  <img src="docs/prints/04-permissao-automacao.png" width="49%" alt="Passo da automação do Finder">
-  <img src="docs/prints/07-pronto.png" width="49%" alt="Resumo das permissões">
-</p>
+Na primeira abertura depois da atualização, a tela de Novidades mostra o que mudou.
 
 ## Desinstalar
 
-1. Feche o Log Pose (barra de menus › Sair).
+1. Feche o Log Pose (barra de menus › **Sair**).
 2. Tire dos Itens de Início: desligue **Log Pose ao iniciar** em Inicialização, ou em **Ajustes do Sistema › Geral › Itens de Início**.
-3. Apague o app e os dados:
+3. Apague o app, os dados e as permissões:
 
 ```sh
 rm -rf /Applications/LogPose.app
@@ -68,14 +121,24 @@ defaults delete io.github.logpose.app
 tccutil reset All io.github.logpose.app
 ```
 
+## Privacidade
+
+Tudo é local. O Log Pose lê as informações do próprio Mac (pelas APIs do sistema e por ferramentas como `ps` e `du`) e guarda os resultados só em `~/Library/Application Support/Log Pose` e nas preferências do app. Ele não tem servidor, conta, nuvem, telemetria nem análise de uso, e **nada sai do seu Mac**. Também não abre portas de rede.
+
+## Changelog
+
+As mudanças de cada versão estão no [CHANGELOG.md](CHANGELOG.md).
+
 ## Desenvolvimento
 
 - `./test.sh` roda os testes (primeira abertura e Novidades).
 - `icon/gerar.sh` regera o ícone a partir do desenho em código (`icon/desenhar-icone.swift`).
-- A versão fica em `install.sh` (`VERSION`) e cada versão precisa de uma seção no `CHANGELOG.md` (o teste confere).
+- A versão fica em `install.sh` (`VERSION`), e cada versão precisa de uma seção no `CHANGELOG.md` (o teste confere).
 
 ## Licença
 
-[MIT](LICENSE). As fontes em `Resources/Fonts` (Inter, Red Hat Display, Red Hat Mono e Doto) são da SIL Open Font License 1.1; as licenças estão na mesma pasta.
+[MIT](LICENSE). As fontes em `Resources/Fonts` (Inter, Red Hat Display, Red Hat Mono e Doto) são da SIL Open Font License 1.1, com as licenças na mesma pasta.
 
-O nome e o ícone homenageiam a bússola de vidro de *One Piece*. O ícone foi desenhado do zero, em código, sem arte oficial. Este projeto não tem ligação com os detentores da obra.
+## Créditos
+
+O nome e o ícone são inspirados na bússola de vidro de *One Piece*, de Eiichiro Oda. Este é um projeto de fã, sem afiliação com os detentores da obra, e não usa arte oficial: o ícone foi desenhado do zero, em código.
