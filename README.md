@@ -139,6 +139,10 @@ As mudanças de cada versão estão no [CHANGELOG.md](CHANGELOG.md).
 
 [MIT](LICENSE). As fontes em `Resources/Fonts` (Inter, Red Hat Display, Red Hat Mono e Doto) são da SIL Open Font License 1.1, com as licenças na mesma pasta.
 
+## Autor
+
+Criado por **Marcos Aquino**: [LinkedIn](https://www.linkedin.com/in/marcosaquinojr/).
+
 ## Créditos
 
 O nome e o ícone são inspirados na bússola de vidro de *One Piece*, de Eiichiro Oda. Este é um projeto de fã, sem afiliação com os detentores da obra, e não usa arte oficial: o ícone foi desenhado do zero, em código.

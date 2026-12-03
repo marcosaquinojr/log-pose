@@ -112,6 +112,9 @@ struct LogPoseApp: App {
     .windowStyle(.hiddenTitleBar)
     .commands {
       CommandGroup(replacing: .newItem) {}
+      CommandGroup(replacing: .appInfo) {
+        Button("Sobre o Log Pose") { AboutPanel.show() }
+      }
       CommandGroup(after: .appInfo) {
         Button("Novidades") { monitor.launchScreen = .whatsNew }
         Button("Permissões…") { monitor.launchScreen = .onboarding }
@@ -235,5 +238,20 @@ struct ToastView: View {
         .transition(.move(edge: .trailing).combined(with: .opacity))
         .id(t.id)
     }
+  }
+}
+
+// Painel Sobre padrão do macOS (ícone, nome e versão) com os créditos do autor.
+enum AboutPanel {
+  static let linkedIn = URL(string: "https://www.linkedin.com/in/marcosaquinojr/")!
+
+  static func show() {
+    let center = NSMutableParagraphStyle(); center.alignment = .center
+    let base: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.labelColor, .paragraphStyle: center]
+    let credits = NSMutableAttributedString(string: "Criado por Marcos Aquino\n", attributes: base)
+    var link = base; link[.link] = linkedIn
+    credits.append(NSAttributedString(string: "LinkedIn", attributes: link))
+    NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+    NSApp.activate(ignoringOtherApps: true)
   }
 }
