@@ -23,15 +23,15 @@
 | --- | --- |
 | ![Tema Vidro escuro](docs/prints/11-tema-vidro-escuro.png) | ![Tema Liquid Glass](docs/prints/12-tema-liquid-glass.png) |
 
-Escolha a cor principal em **Ajustes** (⌘,), com prévia ao vivo. A análise e a limpeza mostram uma barra de sintonia de rádio, e as versões novas chegam com as notas:
+Escolha a cor principal em **Ajustes** (⌘,), com prévia ao vivo. Na análise e na limpeza, a barra oscila como um rádio sintonizando, e as versões novas chegam com as notas:
 
 | Cor principal | Atualização disponível |
 | --- | --- |
 | ![Ajustes com o seletor de cor principal e a prévia](docs/prints/13-ajustes-cor-principal.png) | ![Janela de versão nova com as notas](docs/prints/16-atualizacao-disponivel.png) |
 
-![Barra de sintonia enchendo com o progresso da análise](docs/prints/14-analise-barra-de-radio.png)
+![Barra oscilando e avançando com o progresso da análise](docs/prints/14-analise-barra-oscilando.png)
 
-![Barra de sintonia encolhendo conforme a limpeza libera espaço](docs/prints/15-limpeza-barra-de-radio.png)
+![Barra diminuindo conforme a limpeza libera espaço](docs/prints/15-limpeza-barra-oscilando.png)
 
 Na primeira abertura, um passo a passo explica e pede cada permissão:
 
@@ -63,7 +63,7 @@ Na primeira abertura, um passo a passo explica e pede cada permissão:
 - **Modo cafeína:** mantém o Mac e a tela acordados por um tempo ou até desligar.
 - **Temas:** Escuro, Vidro escuro e Liquid Glass.
 - **Cor principal:** qualquer cor do espectro em Ajustes (⌘,), aplicada no app inteiro. Textos e tons se ajustam para continuar legíveis nos três temas.
-- **Barra de sintonia:** a análise e a limpeza mostram o progresso num dial de rádio. Com "Reduzir movimento" ligado, nada oscila.
+- **Progresso que oscila:** na análise e na limpeza, a barra enche e esvazia de leve, como um rádio sintonizando. Ela avança com o progresso real e diminui conforme o espaço é liberado. Com "Reduzir movimento" ligado, fica parada.
 - **Atualizações automáticas:** o app avisa quando há versão nova, mostra as notas e instala com um clique (Sparkle).
 - **Novidades:** depois de cada atualização, o app mostra o que mudou.
 

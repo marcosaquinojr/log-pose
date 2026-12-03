@@ -56,7 +56,7 @@ struct SettingsView: View {
   }
 }
 
-/// Amostra dos lugares onde a cor aparece: número de LED, barra de sintonia, botão, selo e caixa marcada.
+/// Amostra dos lugares onde a cor aparece: número de LED, barra, botão, selo e caixa marcada.
 private struct AccentPreview: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 14) {
@@ -69,7 +69,7 @@ private struct AccentPreview: View {
           Toggle("Selecionado", isOn: .constant(true)).toggleStyle(DSCheckbox())
         }
       }
-      RadioDial(progress: 0.62, label: "62%")
+      SegmentedBar(value: 0.62).frame(height: 14)
       BigActionButton(title: "Analisar", symbol: "sparkles") {}
     }
   }

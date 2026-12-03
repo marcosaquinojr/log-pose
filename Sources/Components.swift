@@ -406,8 +406,26 @@ struct SegmentedBar: View {
   var color: Color = CS.accent
   var segment: CGFloat = 4
   var gap: CGFloat = 2.5
+  /// Trabalhando: a barra enche e esvazia um pouco, como um sinal de rádio sintonizando, sobre o valor real.
+  var oscillating = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
+    Group {
+      if oscillating && !reduceMotion {
+        TimelineView(.animation) { tl in
+          let t = tl.date.timeIntervalSinceReferenceDate
+          bar(value + 0.06 * (0.5 + 0.35 * sin(t * 2.6) + 0.15 * sin(t * 6.1)))   // 0…6% a mais, sem ritmo fixo
+        }
+      } else {
+        bar(value)
+      }
+    }
+    .accessibilityElement()
+    .accessibilityValue(pct(value))
+  }
+
+  private func bar(_ value: Double) -> some View {
     Canvas { g, size in
       let n = max(1, Int((size.width + gap) / (segment + gap)))
       let v = min(max(value.isFinite ? value : 0, 0), 1)
@@ -418,8 +436,6 @@ struct SegmentedBar: View {
         g.fill(Path(r), with: .color(i < lit ? color : CS.track))
       }
     }
-    .accessibilityElement()
-    .accessibilityValue(pct(value))
   }
 }
 

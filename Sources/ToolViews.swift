@@ -209,11 +209,11 @@ struct StorageView: View {
               }
             }
           }
-          if m.storageRunning {
-            DialPanel(title: "Analisando", progress: nil)   // pastas medidas uma a uma, sem total conhecido
-          } else {
-            BigActionButton(title: m.storage.at == nil ? "Analisar" : "Analisar de novo", symbol: "arrow.clockwise") { m.analyzeStorage() }
-          }
+          // Pastas medidas uma a uma, sem total conhecido: a barra só oscila para mostrar que está trabalhando.
+          if m.storageRunning { SegmentedBar(value: 0, oscillating: true).frame(height: 14) }
+          BigActionButton(title: m.storageRunning ? "Analisando" : m.storage.at == nil ? "Analisar" : "Analisar de novo",
+                          symbol: "arrow.clockwise") { m.analyzeStorage() }
+            .disabled(m.storageRunning)
         }
       }
 
@@ -314,16 +314,9 @@ struct CleanupView: View {
           .frame(width: 300, height: 88, alignment: .leading)
           .background(CS.bgSurface, in: RoundedRectangle(cornerRadius: CS.radiusCard))
           .overlay(RoundedRectangle(cornerRadius: CS.radiusCard).strokeBorder(CS.border))
-          if m.cleaning {
-            // A barra encolhe conforme o espaço é liberado; o LED conta o que falta.
-            DialPanel(title: "Limpando", progress: m.cleanTotal > 0 ? m.cleanRemaining / m.cleanTotal : nil,
-                      label: fmtBytes(m.cleanRemaining), height: 88)
-          } else if m.scanning {
-            DialPanel(title: "Analisando", progress: m.scanProgress, label: m.scanProgress.map(pct) ?? "--%", height: 88)
-          } else {
-            BigActionButton(title: "Limpar selecionados", value: fmtBytes(m.selectedTotal), height: 88) { confirmClean = true }
-              .disabled(m.selected.isEmpty)
-          }
+          BigActionButton(title: m.cleaning ? "Limpando" : m.scanning ? "Analisando" : "Limpar selecionados",
+                          value: m.cleaning || m.scanning ? nil : fmtBytes(m.selectedTotal), height: 88) { confirmClean = true }
+            .disabled(m.selected.isEmpty || m.cleaning || m.scanning)
         }
         .padding(.horizontal, CS.gutter).padding(.vertical, 12)
         .background(CS.bgPageSolid.opacity(CS.glass ? 0.85 : 1))
@@ -356,8 +349,15 @@ struct CleanHero: View {
     Card(padding: 0) {
       HStack(alignment: .top, spacing: 0) {
         VStack(alignment: .leading, spacing: 10) {
-          Overline(text: "Canal 03  ·  Limpeza")
-          BigNumber(text: fmtBytes(found))
+          Overline(text: m.cleaning ? "Canal 03  ·  Limpando" : m.scanning ? "Canal 03  ·  Analisando" : "Canal 03  ·  Limpeza")
+          // Na limpeza o número em LED conta o que falta liberar.
+          BigNumber(text: fmtBytes(m.cleaning ? m.cleanRemaining : found))
+          if m.cleaning {
+            // Diminui conforme o espaço é liberado, oscilando de leve.
+            SegmentedBar(value: m.cleanTotal > 0 ? m.cleanRemaining / m.cleanTotal : 0, oscillating: true).frame(height: 14)
+          } else if m.scanning {
+            SegmentedBar(value: m.scanProgress ?? 0, oscillating: true).frame(height: 14)
+          }
           Text("Marque o que pode sair. Caches voltam sozinhos e arquivos de Downloads vão para a Lixeira.")
             .font(CS.bodySM).foregroundStyle(CS.textSecondary).fixedSize(horizontal: false, vertical: true)
         }
@@ -399,13 +399,10 @@ struct ScanHero: View {
         VStack(alignment: .leading, spacing: 18) {
           Overline(text: m.scanning ? "Analisando" : "Selecionado para limpar")
           BigNumber(text: "0,00 GB", dim: true)
-          if m.scanning {
-            // Barra de sintonia: enche com o progresso real; antes de ter a lista, procura pelo dial.
-            DialPanel(title: "Analisando", progress: m.scanProgress, label: m.scanProgress.map(pct) ?? "--%")
-          } else {
-            SegmentedBar(value: 0).frame(height: 14)
-            BigActionButton(title: "Analisar", symbol: "sparkles") { m.scan() }
-          }
+          // Oscila enquanto analisa e avança junto com o progresso real quando ele existe.
+          SegmentedBar(value: m.scanProgress ?? 0, oscillating: m.scanning).frame(height: 14)
+          BigActionButton(title: m.scanning ? "Analisando" : "Analisar", symbol: "sparkles") { m.scan() }
+            .disabled(m.scanning)
         }
       }
       .frame(maxWidth: 560)
