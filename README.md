@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white" alt="macOS 14 ou mais novo">
   <img src="https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white" alt="Swift 5">
   <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-3DA639" alt="Licença MIT">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-v1.0.0-FF6A1A" alt="Versão v1.0.0">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-v1.1.0-FF6A1A" alt="Versão v1.1.0">
 </p>
 
 <p align="center"><strong>Um painel nativo e leve para ficar de olho no seu Mac, direto da barra de menus.</strong></p>
@@ -22,6 +22,16 @@
 | Vidro escuro | Liquid Glass (segue o claro/escuro do macOS) |
 | --- | --- |
 | ![Tema Vidro escuro](docs/prints/11-tema-vidro-escuro.png) | ![Tema Liquid Glass](docs/prints/12-tema-liquid-glass.png) |
+
+Escolha a cor principal em **Ajustes** (⌘,), com prévia ao vivo. A análise e a limpeza mostram uma barra de sintonia de rádio, e as versões novas chegam com as notas:
+
+| Cor principal | Atualização disponível |
+| --- | --- |
+| ![Ajustes com o seletor de cor principal e a prévia](docs/prints/13-ajustes-cor-principal.png) | ![Janela de versão nova com as notas](docs/prints/16-atualizacao-disponivel.png) |
+
+![Barra de sintonia enchendo com o progresso da análise](docs/prints/14-analise-barra-de-radio.png)
+
+![Barra de sintonia encolhendo conforme a limpeza libera espaço](docs/prints/15-limpeza-barra-de-radio.png)
 
 Na primeira abertura, um passo a passo explica e pede cada permissão:
 
@@ -52,12 +62,15 @@ Na primeira abertura, um passo a passo explica e pede cada permissão:
 - **Alertas:** CPU alta, memória apertada, pouco disco e bateria baixa na Central de Notificações, sem repetir o mesmo aviso.
 - **Modo cafeína:** mantém o Mac e a tela acordados por um tempo ou até desligar.
 - **Temas:** Escuro, Vidro escuro e Liquid Glass.
+- **Cor principal:** qualquer cor do espectro em Ajustes (⌘,), aplicada no app inteiro. Textos e tons se ajustam para continuar legíveis nos três temas.
+- **Barra de sintonia:** a análise e a limpeza mostram o progresso num dial de rádio. Com "Reduzir movimento" ligado, nada oscila.
+- **Atualizações automáticas:** o app avisa quando há versão nova, mostra as notas e instala com um clique (Sparkle).
 - **Novidades:** depois de cada atualização, o app mostra o que mudou.
 
 ## Requisitos
 
 - macOS 14 (Sonoma) ou mais novo, em Apple Silicon ou Intel.
-- **Xcode** ou as **Command Line Tools** da Apple (mais leves). Para instalar só as ferramentas:
+- Para compilar: **Xcode** ou as **Command Line Tools** da Apple (mais leves), e internet na primeira vez (o SwiftPM baixa o [Sparkle](https://sparkle-project.org)). Para instalar só as ferramentas:
 
   ```sh
   xcode-select --install
@@ -72,7 +85,9 @@ cd log-pose
 open /Applications/LogPose.app
 ```
 
-O `install.sh` confere os requisitos, compila o código e copia o app para `/Applications/LogPose.app`. Leva menos de um minuto. Sem conta de administrador, instale na sua pasta: `DEST=~/Applications ./install.sh`.
+O `install.sh` confere os requisitos, compila o código com o SwiftPM e copia o app para `/Applications/LogPose.app`. A primeira vez leva alguns minutos (baixa o Sparkle); as seguintes, menos de um minuto. Sem conta de administrador, instale na sua pasta: `DEST=~/Applications ./install.sh`.
+
+Também dá para baixar o `LogPose-<versão>.zip` pronto na página de [Releases](https://github.com/marcosaquinojr/log-pose/releases), descompactar e arrastar o app para Aplicativos. Veja o aviso da primeira abertura logo abaixo.
 
 ## Permissões e Gatekeeper
 
@@ -91,14 +106,23 @@ Quando aparecer um diálogo do sistema (por exemplo, *"LogPose" quer acesso para
 
 ### Aviso do Gatekeeper
 
-O Log Pose não é assinado com conta de desenvolvedor da Apple nem notarizado: o `install.sh` faz só uma assinatura local (ad hoc). Como o app é compilado no seu próprio Mac, normalmente ele abre direto. Se o macOS disser que o app "não pode ser aberto" ou é de "desenvolvedor não identificado":
+O Log Pose não é assinado com conta de desenvolvedor da Apple nem notarizado: tem só uma assinatura local (ad hoc). Compilado no seu próprio Mac pelo `install.sh`, ele normalmente abre direto. Baixado pronto dos Releases, o macOS bloqueia a primeira abertura com um aviso de que o app "não pode ser aberto" ou é de "desenvolvedor não identificado". Para liberar:
 
-1. Clique com o botão direito em `LogPose.app` (em Aplicativos) e escolha **Abrir**, depois **Abrir** de novo; ou
-2. Vá em **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
+1. Tente abrir o `LogPose.app` uma vez e feche o aviso.
+2. Vá em **Ajustes do Sistema › Privacidade e Segurança**, role até o aviso sobre o Log Pose e clique em **Abrir Mesmo Assim**.
+3. Confirme com a senha do Mac. Das próximas vezes ele abre direto.
 
-Só faça isso com uma cópia que você mesmo compilou a partir deste código.
+Só faça isso com uma cópia baixada deste repositório ou compilada por você a partir deste código.
 
 ## Atualizar
+
+As versões novas chegam sozinhas pelo [Sparkle](https://sparkle-project.org):
+
+- O app consulta o feed `appcast.xml` publicado nos [Releases](https://github.com/marcosaquinojr/log-pose/releases) deste repositório. Na segunda abertura, ele pergunta se pode procurar atualizações sozinho; depois, dá para mudar em **Ajustes › Atualizações** (uma vez por dia).
+- Para procurar na hora, use **Log Pose › Procurar atualizações…**.
+- Quando há versão nova, a janela mostra as notas da versão e instala com um clique. Cada pacote é assinado com uma chave EdDSA: o app só instala o que bate com a chave pública embutida nele.
+
+Se preferir compilar, atualize pelo código:
 
 ```sh
 cd log-pose
@@ -123,7 +147,9 @@ tccutil reset All io.github.logpose.app
 
 ## Privacidade
 
-Tudo é local. O Log Pose lê as informações do próprio Mac (pelas APIs do sistema e por ferramentas como `ps` e `du`) e guarda os resultados só em `~/Library/Application Support/Log Pose` e nas preferências do app. Ele não tem servidor, conta, nuvem, telemetria nem análise de uso, e **nada sai do seu Mac**. Também não abre portas de rede.
+Tudo é local. O Log Pose lê as informações do próprio Mac (pelas APIs do sistema e por ferramentas como `ps` e `du`) e guarda os resultados só em `~/Library/Application Support/Log Pose` e nas preferências do app. Ele não tem servidor, conta, nuvem, telemetria nem análise de uso, e **nenhum dado do seu Mac sai dele**. Também não abre portas de rede.
+
+A única conexão é a busca por atualizações: o app baixa o `appcast.xml` dos Releases do GitHub (e o pacote, se você aceitar instalar). Só acontece se você permitir ou clicar em **Procurar atualizações…**, e o envio do perfil do sistema do Sparkle fica desligado.
 
 ## Changelog
 
@@ -131,13 +157,16 @@ As mudanças de cada versão estão no [CHANGELOG.md](CHANGELOG.md).
 
 ## Desenvolvimento
 
-- `./test.sh` roda os testes (primeira abertura e Novidades).
+- `./test.sh` roda os testes (primeira abertura, Novidades e contraste da cor principal).
+- O build usa o SwiftPM (`Package.swift`); o `install.sh` chama `swift build -c release` e monta o `.app` com o `Sparkle.framework` em `Contents/Frameworks`.
+- `scripts/publicar-versao.sh` prepara uma versão em `dist/`: monta o app, gera o `.zip`, assina com EdDSA e escreve o `appcast.xml` com as notas do CHANGELOG. Ele **não publica nada**; no fim mostra os comandos de tag e de `gh release` para rodar à mão.
+- A chave privada EdDSA fica só no Keychain de quem publica (conta `log-pose`, criada com `generate_keys --account log-pose` das ferramentas do Sparkle em `.build/artifacts/sparkle/Sparkle/bin`). Ela nunca vai para o repositório; no `install.sh` fica só a chave pública.
 - `icon/gerar.sh` regera o ícone a partir do desenho em código (`icon/desenhar-icone.swift`).
-- A versão fica em `install.sh` (`VERSION`), e cada versão precisa de uma seção no `CHANGELOG.md` (o teste confere).
+- A versão fica em `install.sh` (`VERSION` e `BUILD_NUMBER`, que o Sparkle compara e precisa subir a cada versão publicada), e cada versão precisa de uma seção no `CHANGELOG.md` (o teste confere).
 
 ## Licença
 
-[MIT](LICENSE). As fontes em `Resources/Fonts` (Inter, Red Hat Display, Red Hat Mono e Doto) são da SIL Open Font License 1.1, com as licenças na mesma pasta.
+[MIT](LICENSE). O [Sparkle](https://github.com/sparkle-project/Sparkle) é distribuído sob a licença MIT dele. As fontes em `Resources/Fonts` (Inter, Red Hat Display, Red Hat Mono e Doto) são da SIL Open Font License 1.1, com as licenças na mesma pasta.
 
 ## Autor
 
