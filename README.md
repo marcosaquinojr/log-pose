@@ -66,7 +66,7 @@ Na primeira abertura, um passo a passo explica e pede cada permissão:
 ## Instalação
 
 ```sh
-git clone <endereço-deste-repositório> log-pose
+git clone https://github.com/marcosaquinojr/log-pose.git log-pose
 cd log-pose
 ./install.sh
 open /Applications/LogPose.app
