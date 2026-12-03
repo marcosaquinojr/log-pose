@@ -334,28 +334,18 @@ enum Cleanup {
     return t
   }
 
-  /// `progress` recebe a fração dos itens já medidos (chamado de várias threads).
-  static func scan(progress: ((Double) -> Void)? = nil) -> (items: [CleanTarget], trash: Double) {
-    let targets = buildTargets()
-    var sized = targets
-    let lock = NSLock()
-    var done = 0
-    sized.withUnsafeMutableBufferPointer { buf in
-      let count = buf.count
-      DispatchQueue.concurrentPerform(iterations: count) { i in
-        defer { lock.lock(); done += 1; let f = Double(done) / Double(count); lock.unlock(); progress?(f) }
-        let t = buf[i]
-        let fm = FileManager.default
-        if let fs = t.fixedSize { buf[i].size = fs; return }
-        switch t.kind {
-        case .files(let f), .trash(let f): buf[i].size = f.reduce(0) { $0 + sizeOf($1) }
-        case .contents(let p): buf[i].size = fm.fileExists(atPath: p) ? sizeOf(p) : 0
-        case .command: buf[i].size = t.path.map { fm.fileExists(atPath: $0) ? sizeOf($0) : 0 } ?? 0
-        }
-      }
+  /// Tamanho de um item da limpeza (a análise mede um por vez, para cada barra carregar na sua vez).
+  static func measure(_ t: CleanTarget) -> Double {
+    let fm = FileManager.default
+    if let fs = t.fixedSize { return fs }
+    switch t.kind {
+    case .files(let f), .trash(let f): return f.reduce(0) { $0 + sizeOf($1) }
+    case .contents(let p): return fm.fileExists(atPath: p) ? sizeOf(p) : 0
+    case .command: return t.path.map { fm.fileExists(atPath: $0) ? sizeOf($0) : 0 } ?? 0
     }
-    return (sized.filter { $0.size > $0.minSize }, sizeOf(trash))
   }
+
+  static var trashSize: Double { sizeOf(trash) }
 
   // Apaga o conteúdo de uma pasta da lista fixa; nunca a pasta em si.
   static func emptyDir(_ dir: String) -> (removed: Int, failed: Int) {

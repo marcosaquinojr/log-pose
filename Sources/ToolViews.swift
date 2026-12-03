@@ -209,8 +209,8 @@ struct StorageView: View {
               }
             }
           }
-          // Pastas medidas uma a uma, sem total conhecido: a barra só oscila para mostrar que está trabalhando.
-          if m.storageRunning { SegmentedBar(value: 0, oscillating: true).frame(height: 14) }
+          // Pastas medidas uma a uma, sem total conhecido: a barra vazia só brilha para mostrar que está trabalhando.
+          if m.storageRunning { SegmentedBar(value: 0, working: true).frame(height: 14) }
           BigActionButton(title: m.storageRunning ? "Analisando" : m.storage.at == nil ? "Analisar" : "Analisar de novo",
                           symbol: "arrow.clockwise") { m.analyzeStorage() }
             .disabled(m.storageRunning)
@@ -281,17 +281,18 @@ struct CleanupView: View {
 
   var body: some View {
     Page {
-      if !m.scanned {
-        ScanHero()
+      if !m.scanned && m.targets.isEmpty {
+        ScanHero()   // montando a lista: ainda não há itens para mostrar
       } else {
         CleanHero(confirmAll: {
           m.selected = m.selected.count == m.targets.count ? [] : Set(m.targets.map(\.id))
         })
         ForEach(Cleanup.groupOrder, id: \.self) { group in
-          let items = m.targets.filter { $0.group == group }
+          // Na análise, só os itens já na fila (caches pequenos ficam de fora).
+          let items = m.targets.filter { $0.group == group && (!m.scanning || m.itemProgress[$0.id] != nil) }
           if !items.isEmpty { CleanGroup(title: group, items: items) }
         }
-        if m.targets.isEmpty {
+        if m.targets.isEmpty && !m.scanning {
           Card { EmptyState(icon: "checkmark.seal", title: "Nada relevante para limpar", description: "Caches e downloads estão em dia.") }
         }
       }
@@ -352,12 +353,6 @@ struct CleanHero: View {
           Overline(text: m.cleaning ? "Canal 03  ·  Limpando" : m.scanning ? "Canal 03  ·  Analisando" : "Canal 03  ·  Limpeza")
           // Na limpeza o número em LED conta o que falta liberar.
           BigNumber(text: fmtBytes(m.cleaning ? m.cleanRemaining : found))
-          if m.cleaning {
-            // Diminui conforme o espaço é liberado, oscilando de leve.
-            SegmentedBar(value: m.cleanTotal > 0 ? m.cleanRemaining / m.cleanTotal : 0, oscillating: true).frame(height: 14)
-          } else if m.scanning {
-            SegmentedBar(value: m.scanProgress ?? 0, oscillating: true).frame(height: 14)
-          }
           Text("Marque o que pode sair. Caches voltam sozinhos e arquivos de Downloads vão para a Lixeira.")
             .font(CS.bodySM).foregroundStyle(CS.textSecondary).fixedSize(horizontal: false, vertical: true)
         }
@@ -399,8 +394,8 @@ struct ScanHero: View {
         VStack(alignment: .leading, spacing: 18) {
           Overline(text: m.scanning ? "Analisando" : "Selecionado para limpar")
           BigNumber(text: "0,00 GB", dim: true)
-          // Oscila enquanto analisa e avança junto com o progresso real quando ele existe.
-          SegmentedBar(value: m.scanProgress ?? 0, oscillating: m.scanning).frame(height: 14)
+          // Brilha enquanto monta a lista; depois cada item ganha a sua barra.
+          SegmentedBar(value: 0, working: m.scanning).frame(height: 14)
           BigActionButton(title: m.scanning ? "Analisando" : "Analisar", symbol: "sparkles") { m.scan() }
             .disabled(m.scanning)
         }
@@ -443,9 +438,16 @@ struct CleanGroup: View {
                   Text(t.desc).font(CS.caption).foregroundStyle(CS.textTertiary).lineLimit(1)
                 }
                 Spacer()
-                SegmentedBar(value: top > 0 ? t.size / top : 0, color: m.selected.contains(t.id) ? CS.accent : CS.textTertiary)
-                  .frame(width: 240, height: 18)
-                DotValue(text: fmtBytes(t.size), size: 24).frame(minWidth: 110, alignment: .trailing)
+                if (m.scanning || m.cleaning), let p = m.itemProgress[t.id] {
+                  // Análise ou limpeza: a barra do item carrega de 0 a 100% na vez dele.
+                  ItemProgressBar(done: p >= 1, active: m.activeItem == t.id, since: m.activeSince)
+                    .frame(width: 240, height: 18)
+                  DotValue(text: m.scanning && p < 1 ? "—" : fmtBytes(t.size), size: 24).frame(minWidth: 110, alignment: .trailing)
+                } else {
+                  SegmentedBar(value: top > 0 ? t.size / top : 0, color: m.selected.contains(t.id) ? CS.accent : CS.textTertiary)
+                    .frame(width: 240, height: 18)
+                  DotValue(text: fmtBytes(t.size), size: 24).frame(minWidth: 110, alignment: .trailing)
+                }
               }
               .padding(.vertical, 10)
             }
@@ -453,6 +455,27 @@ struct CleanGroup: View {
           }
         }
       }
+    }
+  }
+}
+
+/// Barra de um item durante a análise ou a limpeza: vazia na fila, carregando na vez dele e cheia quando termina.
+/// Enquanto carrega, avança com o tempo até perto do fim e completa quando o item termina de verdade.
+struct ItemProgressBar: View {
+  let done: Bool
+  let active: Bool
+  let since: Date
+
+  var body: some View {
+    if active && !done {
+      TimelineView(.animation) { tl in
+        let v = tl.date.timeIntervalSince(since) / Monitor.minItemTime
+        // 0→85% na duração mínima; depois segue devagar até 97% se o item demorar.
+        let fill = v < 1 ? 0.85 * v : 0.85 + 0.12 * (1 - exp(-(v - 1) / 4))
+        SegmentedBar(value: fill, working: true)
+      }
+    } else {
+      SegmentedBar(value: done ? 1 : 0)
     }
   }
 }

@@ -406,16 +406,28 @@ struct SegmentedBar: View {
   var color: Color = CS.accent
   var segment: CGFloat = 4
   var gap: CGFloat = 2.5
-  /// Trabalhando: a barra enche e esvazia um pouco, como um sinal de rádio sintonizando, sobre o valor real.
-  var oscillating = false
+  /// Trabalhando: um brilho corre pela barra e a opacidade pulsa de leve. O valor e o formato não mudam.
+  var working = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     Group {
-      if oscillating && !reduceMotion {
+      if working && !reduceMotion {
         TimelineView(.animation) { tl in
           let t = tl.date.timeIntervalSinceReferenceDate
-          bar(value + 0.06 * (0.5 + 0.35 * sin(t * 2.6) + 0.15 * sin(t * 6.1)))   // 0…6% a mais, sem ritmo fixo
+          let sweep = (t / 1.6).truncatingRemainder(dividingBy: 1)          // brilho atravessa a barra a cada 1,6 s
+          bar(value)
+            .opacity(0.82 + 0.18 * (0.5 + 0.5 * cos(t * 2 * .pi / 1.2)))  // pulsação leve
+            .overlay {
+              GeometryReader { geo in
+                let band = max(40, geo.size.width * 0.18)
+                LinearGradient(colors: [.white.opacity(0), .white.opacity(0.45), .white.opacity(0)], startPoint: .leading, endPoint: .trailing)
+                  .frame(width: band)
+                  .offset(x: -band + (geo.size.width + band) * sweep)
+              }
+              .mask(bar(1))   // o brilho só aparece sobre os segmentos, sem mudar o formato
+              .allowsHitTesting(false)
+            }
         }
       } else {
         bar(value)

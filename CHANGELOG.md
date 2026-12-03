@@ -7,7 +7,7 @@ A tela de Novidades do app mostra os itens da seção da versão instalada.
 ## [1.1.0] - 2026-12-03
 
 - Cor principal personalizável em Ajustes (⌘,): qualquer cor do espectro, com prévia ao vivo e "Restaurar padrão". O texto se ajusta para continuar legível nos três temas.
-- Análise e limpeza sem o indicador girando: a barra oscila de leve, como um rádio sintonizando, avança com o progresso real da análise e diminui conforme a limpeza libera espaço, com o número em LED contando. Com "Reduzir movimento", ela fica parada.
+- Análise e limpeza sem o indicador girando: os itens são processados um por vez, e a barra de cada um carrega de 0 a 100% na sua vez, com um brilho que corre por ela e uma leve pulsação. Com "Reduzir movimento", a barra avança sem o brilho.
 - Atualizações automáticas: o app avisa quando há versão nova, mostra as notas e instala com um clique. Também em Log Pose › Procurar atualizações…
 - Opção em Ajustes para procurar atualizações sozinho, uma vez por dia.
 

@@ -10,14 +10,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       Monitor.shared.section = s
       if s == .cleanup { Monitor.shared.scan() }   // só mede (como no --snapshot); nada é apagado
     }
-    // --demo-limpeza: simula a barra da limpeza encolhendo, para prints. Nada é apagado.
+    // --demo-limpeza: depois da análise, anima as barras da limpeza item por item, para prints. Nada é apagado.
     if CommandLine.arguments.contains("--demo-limpeza") {
       let m = Monitor.shared
       Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { timer in
         guard m.scanned, !m.scanning else { return }
-        if !m.cleaning { m.cleanTotal = 3.6e9; m.cleanRemaining = 3.6e9; m.cleaning = true }
-        m.cleanRemaining = max(0.4e9, m.cleanRemaining - 0.05e9)
-        if m.cleanRemaining <= 0.4e9 { timer.invalidate() }
+        timer.invalidate()
+        m.clean(dryRun: true)
       }
     }
     // --ilha-preview <arquivo.png>: desenha a ilha aberta com valores longos e reais (teste de layout).

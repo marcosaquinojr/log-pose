@@ -50,10 +50,14 @@ final class Monitor: ObservableObject {
   // Limpeza
   @Published var scanning = false
   @Published var cleaning = false
-  /// Fração medida na análise (nil enquanto monta a lista) e bytes que faltam liberar na limpeza.
-  @Published var scanProgress: Double?
-  @Published var cleanTotal: Double = 0
+  /// Análise e limpeza item por item: progresso de cada barra (0 na fila, 1 pronto), o item da vez e desde quando.
+  /// Só os itens com entrada aqui aparecem na lista enquanto a análise roda.
+  @Published var itemProgress: [String: Double] = [:]
+  @Published var activeItem: String?
+  @Published var activeSince = Date()
   @Published var cleanRemaining: Double = 0
+  /// Duração mínima de cada barra, para dar para ver carregando mesmo quando o item é rápido.
+  static let minItemTime = 0.45
   @Published var targets: [CleanTarget] = []
   @Published var selected: Set<String> = []
   @Published var trashSize: Double = 0
@@ -160,40 +164,87 @@ final class Monitor: ObservableObject {
 
   var selectedTotal: Double { targets.filter { selected.contains($0.id) }.reduce(0) { $0 + $1.size } }
 
+  /// Espera o que falta para o item da vez completar a duração mínima.
+  private static func holdMinimum(since start: Date) {
+    let left = minItemTime - Date().timeIntervalSince(start)
+    if left > 0 { Thread.sleep(forTimeInterval: left) }
+  }
+
+  /// Itens na ordem em que aparecem na tela (por grupo), para as barras carregarem de cima para baixo.
+  private static func screenOrder(_ list: [CleanTarget]) -> [CleanTarget] {
+    list.enumerated().sorted {
+      let a = Cleanup.groupOrder.firstIndex(of: $0.element.group) ?? 99, b = Cleanup.groupOrder.firstIndex(of: $1.element.group) ?? 99
+      return a != b ? a < b : $0.offset < $1.offset
+    }.map(\.element)
+  }
+
   func scan() {
     guard !scanning else { return }
     scanning = true
-    scanProgress = nil
+    activeItem = nil
     DispatchQueue.global(qos: .userInitiated).async {
-      let r = Cleanup.scan { f in DispatchQueue.main.async { if self.scanning { self.scanProgress = max(self.scanProgress ?? 0, f) } } }
+      let all = Self.screenOrder(Cleanup.buildTargets().map { var t = $0; t.size = 0; return t })
       DispatchQueue.main.async {
-        self.targets = r.items.sorted { $0.size > $1.size }
+        self.targets = all
+        // Itens fixos entram na fila já visíveis; caches de apps só aparecem se passarem do tamanho mínimo.
+        self.itemProgress = Dictionary(uniqueKeysWithValues: all.filter { $0.minSize == 0 }.map { ($0.id, 0) })
+      }
+      for t in all {
+        let start = Date()
+        DispatchQueue.main.async { self.activeItem = t.id; self.activeSince = start }
+        let size = Cleanup.measure(t)
+        if t.minSize > 0 {
+          // Cache pequeno some sem animação; o que vai para a lista aparece e carrega a barra inteira.
+          guard size > t.minSize else { continue }
+          let shown = Date()
+          DispatchQueue.main.async { self.itemProgress[t.id] = 0; self.activeSince = shown }
+          Self.holdMinimum(since: shown)
+        } else {
+          Self.holdMinimum(since: start)
+        }
+        DispatchQueue.main.async {
+          if let i = self.targets.firstIndex(where: { $0.id == t.id }) { self.targets[i].size = size }
+          self.itemProgress[t.id] = 1
+        }
+      }
+      let trash = Cleanup.trashSize
+      DispatchQueue.main.async {
+        let found = self.targets.filter { $0.size > $0.minSize }
+        self.targets = Self.screenOrder(found.sorted { $0.size > $1.size })
         // Caches de apps e de ferramentas vêm marcados; modelos, node_modules, Docker e Downloads ficam para você escolher.
-        self.selected = Set(r.items.filter { Cleanup.preselected.contains($0.group) && $0.id != "pnpm" }.map(\.id))
-        self.trashSize = r.trash
+        self.selected = Set(found.filter { Cleanup.preselected.contains($0.group) && $0.id != "pnpm" }.map(\.id))
+        self.trashSize = trash
+        self.activeItem = nil
+        self.itemProgress = [:]
         self.scanning = false
-        self.scanProgress = nil
         self.scanned = true
       }
     }
   }
 
-  func clean() {
-    let chosen = targets.filter { selected.contains($0.id) }
+  /// `dryRun`: só anima as barras, sem apagar nada (usado pelo --demo-limpeza para os prints).
+  func clean(dryRun: Bool = false) {
+    let chosen = Self.screenOrder(targets.filter { selected.contains($0.id) })
     guard !chosen.isEmpty else { return }
     cleaning = true
     let freed = selectedTotal
-    cleanTotal = freed
     cleanRemaining = freed
+    itemProgress = Dictionary(uniqueKeysWithValues: chosen.map { ($0.id, 0) })
     DispatchQueue.global(qos: .userInitiated).async {
-      // Um item por vez: a barra encolhe com o tamanho de cada item que sai.
+      // Um item por vez, na ordem da tela: a barra do item carrega enquanto ele é limpo.
       let results = chosen.map { t -> (CleanTarget, ActionResult) in
-        let r = Cleanup.clean(t)
-        DispatchQueue.main.async { self.cleanRemaining = max(0, self.cleanRemaining - t.size) }
+        let start = Date()
+        DispatchQueue.main.async { self.activeItem = t.id; self.activeSince = start }
+        let r = dryRun ? ActionResult(ok: true, message: "") : Cleanup.clean(t)
+        Self.holdMinimum(since: start)
+        DispatchQueue.main.async { self.itemProgress[t.id] = 1; self.cleanRemaining = max(0, self.cleanRemaining - t.size) }
         return (t, r)
       }
+      if dryRun { DispatchQueue.main.async { self.activeItem = nil }; return }   // a demo para com as barras cheias
       DispatchQueue.main.async {
         self.cleaning = false
+        self.activeItem = nil
+        self.itemProgress = [:]
         let failed = results.filter { !$0.1.ok }
         if failed.isEmpty {
           self.show(true, "Pronto: cerca de \(fmtBytes(freed)) liberados.")

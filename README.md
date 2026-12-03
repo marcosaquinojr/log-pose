@@ -23,15 +23,15 @@
 | --- | --- |
 | ![Tema Vidro escuro](docs/prints/11-tema-vidro-escuro.png) | ![Tema Liquid Glass](docs/prints/12-tema-liquid-glass.png) |
 
-Escolha a cor principal em **Ajustes** (⌘,), com prévia ao vivo. Na análise e na limpeza, a barra oscila como um rádio sintonizando, e as versões novas chegam com as notas:
+Escolha a cor principal em **Ajustes** (⌘,), com prévia ao vivo. Na análise e na limpeza, a barra de cada item carrega na sua vez, e as versões novas chegam com as notas:
 
 | Cor principal | Atualização disponível |
 | --- | --- |
 | ![Ajustes com o seletor de cor principal e a prévia](docs/prints/13-ajustes-cor-principal.png) | ![Janela de versão nova com as notas](docs/prints/16-atualizacao-disponivel.png) |
 
-![Barra oscilando e avançando com o progresso da análise](docs/prints/14-analise-barra-oscilando.png)
+![Barras dos itens carregando uma por vez na análise](docs/prints/14-analise-barra-progresso.png)
 
-![Barra diminuindo conforme a limpeza libera espaço](docs/prints/15-limpeza-barra-oscilando.png)
+![Barras dos itens carregando uma por vez na limpeza](docs/prints/15-limpeza-barra-progresso.png)
 
 Na primeira abertura, um passo a passo explica e pede cada permissão:
 
@@ -63,7 +63,7 @@ Na primeira abertura, um passo a passo explica e pede cada permissão:
 - **Modo cafeína:** mantém o Mac e a tela acordados por um tempo ou até desligar.
 - **Temas:** Escuro, Vidro escuro e Liquid Glass.
 - **Cor principal:** qualquer cor do espectro em Ajustes (⌘,), aplicada no app inteiro. Textos e tons se ajustam para continuar legíveis nos três temas.
-- **Progresso que oscila:** na análise e na limpeza, a barra enche e esvazia de leve, como um rádio sintonizando. Ela avança com o progresso real e diminui conforme o espaço é liberado. Com "Reduzir movimento" ligado, fica parada.
+- **Progresso item por item:** na análise e na limpeza, cada item é processado na sua vez e a barra dele carrega de 0 a 100%, com um brilho que corre por ela. Com "Reduzir movimento" ligado, a barra avança sem o brilho.
 - **Atualizações automáticas:** o app avisa quando há versão nova, mostra as notas e instala com um clique (Sparkle).
 - **Novidades:** depois de cada atualização, o app mostra o que mudou.
 
